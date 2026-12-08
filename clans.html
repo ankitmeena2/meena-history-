@@ -1,266 +1,133 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Clans — The Meena Archive</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=Inter:wght@300;400&display=swap" rel="stylesheet">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root { --gold:#C9A84C; --gold-dim:#8a6e32; --ink:#0e0e0e; --stone:#1a1a1a; --ash:#2a2a2a; --parchment:#f2ead8; --text:#d4cfc6; --muted:#7a7570; }
-    body { background: var(--ink); color: var(--text); font-family: 'Inter', sans-serif; font-weight: 300; line-height: 1.7; }
-
-    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1.2rem 3rem; background: rgba(14,14,14,0.95); border-bottom: 1px solid #1e1e1e; }
-    .nav-brand { font-family: 'Cinzel', serif; font-size: 0.75rem; letter-spacing: 0.25em; color: var(--gold); text-decoration: none; }
-    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
-    .nav-links a { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text); text-decoration: none; opacity: 0.7; transition: opacity 0.3s, color 0.3s; }
-    .nav-links a:hover, .nav-links a.active { opacity: 1; color: var(--gold); }
-
-    .page-hero { padding: 10rem 3rem 5rem; background: var(--stone); border-bottom: 1px solid #222; }
-    .breadcrumb { font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 0.3em; color: var(--muted); margin-bottom: 1.5rem; }
-    .breadcrumb a { color: var(--gold); text-decoration: none; }
-    .page-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem, 6vw, 5rem); font-weight: 300; color: #fff; margin-bottom: 1rem; }
-    .page-sub { font-size: 0.9rem; color: var(--text); opacity: 0.6; max-width: 600px; }
-
-    .filter-bar { padding: 2.5rem 3rem; background: var(--ink); border-bottom: 1px solid #1e1e1e; display: flex; gap: 1rem; flex-wrap: wrap; max-width: 1100px; margin: 0 auto; }
-    .filter-btn { font-family: 'Cinzel', serif; font-size: 0.58rem; letter-spacing: 0.25em; color: var(--muted); border: 1px solid #2a2a2a; padding: 0.5rem 1.2rem; cursor: pointer; background: none; transition: all 0.3s; }
-    .filter-btn:hover, .filter-btn.active { color: var(--gold); border-color: var(--gold-dim); }
-
-    .clans-grid { padding: 3rem; max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: #1e1e1e; }
-
-    .clan-card { background: var(--ink); padding: 2rem; transition: background 0.3s; cursor: pointer; position: relative; overflow: hidden; }
-    .clan-card::after { content: ''; position: absolute; top: 0; left: 0; width: 2px; height: 100%; background: var(--gold); transform: scaleY(0); transform-origin: top; transition: transform 0.4s ease; }
-    .clan-card:hover { background: var(--stone); }
-    .clan-card:hover::after { transform: scaleY(1); }
-    .clan-name { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 400; color: #fff; margin-bottom: 0.5rem; }
-    .clan-gotra { font-family: 'Cinzel', serif; font-size: 0.55rem; letter-spacing: 0.25em; color: var(--gold); margin-bottom: 0.8rem; display: block; }
-    .clan-region { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.8rem; }
-    .clan-desc { font-size: 0.78rem; color: var(--text); opacity: 0.6; line-height: 1.7; }
-
-    .clan-detail-modal {
-      position: fixed; inset: 0; z-index: 200;
-      background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center;
-      padding: 2rem;
-    }
-    .clan-detail-modal.open { display: flex; }
-    .modal-inner { background: var(--stone); border: 1px solid #2a2a2a; border-left: 3px solid var(--gold); max-width: 700px; width: 100%; padding: 3rem; position: relative; max-height: 85vh; overflow-y: auto; }
-    .modal-close { position: absolute; top: 1.5rem; right: 1.5rem; font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 0.2em; color: var(--muted); cursor: pointer; background: none; border: none; }
-    .modal-close:hover { color: var(--gold); }
-    .modal-tag { font-family: 'Cinzel', serif; font-size: 0.55rem; letter-spacing: 0.3em; color: var(--gold); margin-bottom: 1rem; display: block; }
-    .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 300; color: #fff; margin-bottom: 1.5rem; }
-    .modal-body p { font-size: 0.83rem; color: var(--text); opacity: 0.75; line-height: 1.9; margin-bottom: 1rem; }
-    .modal-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; border-top: 1px solid #2a2a2a; padding-top: 2rem; }
-    .meta-item label { font-family: 'Cinzel', serif; font-size: 0.55rem; letter-spacing: 0.25em; color: var(--muted); display: block; margin-bottom: 0.3rem; }
-    .meta-item span { font-size: 0.82rem; color: var(--text); }
-
-    footer { background: #080808; padding: 2rem 3rem; border-top: 1px solid #1e1e1e; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
-    .footer-brand { font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 0.3em; color: var(--gold); }
-    .footer-note { font-size: 0.72rem; color: var(--muted); }
-
-    @media(max-width:768px) {
-      nav { padding: 1rem 1.5rem; } .nav-links { display:none; }
-      .clans-grid { grid-template-columns: 1fr; padding: 2rem 1.5rem; }
-      .filter-bar { padding: 1.5rem; }
-      .modal-meta { grid-template-columns: 1fr; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#11110e">
+<meta name="description" content="Explore 20 Meena clan and lineage profiles, historical chiefdoms, oral traditions and scholarly references.">
+<title>Clans &amp; Chiefdoms — The Meena Archive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#11110e;--panel:#191915;--raised:#20201a;--gold:#d5b873;--gold-light:#e8d5a2;--paper:#f1e9d5;--text:#d6cdbb;--muted:#a79d88;--line:#37342b;--green:#b4c5a3;--serif:'Cormorant Garamond',Georgia,serif;--sans:Inter,Arial,sans-serif}
+*,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:100px}body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.7 var(--sans);-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button,a,input,select{-webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold-light);outline-offset:4px}h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.05;color:var(--paper)}[hidden]{display:none!important}.wrap{width:min(1200px,calc(100% - 88px));margin-inline:auto}.eyebrow{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.2em;color:var(--gold)}.muted{color:var(--muted)}.skip{position:absolute;left:12px;top:-100px;z-index:999;background:var(--paper);color:#111;padding:10px}.skip:focus{top:12px}.nav{position:sticky;top:0;z-index:20;background:#11110ef5;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}.nav-inner{display:flex;justify-content:space-between;align-items:center;min-height:72px;gap:25px}.brand{display:flex;gap:12px;align-items:center}.mark{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--gold);transform:rotate(45deg);color:var(--gold);flex:none}.mark span{transform:rotate(-45deg);font-family:var(--serif);font-size:23px}.brand-label{font-family:var(--serif);font-size:20px;line-height:1;letter-spacing:.04em;color:var(--paper)}.brand-small{display:block;font:9px/1.4 var(--sans);letter-spacing:.20em;text-transform:uppercase;color:var(--muted);margin-top:6px}.links{display:flex;gap:26px;align-items:center;list-style:none;padding:0;margin:0}.links a{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:24px 0;display:block}.links a:hover,.links a[aria-current]{color:var(--gold)}.links a[aria-current]{border-bottom:1px solid var(--gold)}.nav-toggle{display:none;color:var(--gold);background:transparent;padding:8px 12px;border:1px solid var(--line)}.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 82% 50%,#35301f 0, #1b1a14 31%,#11110e 70%)}.hero-inner{position:relative;display:grid;grid-template-columns:1.2fr .85fr;min-height:520px;align-items:center;gap:32px;padding-block:65px}.crumb{color:var(--muted);font-size:11px;letter-spacing:.10em;text-transform:uppercase;margin-bottom:40px}.crumb a{color:var(--gold)}.hero h1{font-size:clamp(61px,8.7vw,118px);letter-spacing:-.055em;line-height:.81;margin:22px 0 27px}.hero h1 em{display:block;color:var(--gold-light);font-weight:400}.hero p{max-width:580px;color:var(--text);font-size:15px}.hero .actions{display:flex;flex-wrap:wrap;align-items:center;gap:19px;margin-top:30px}.primary{display:inline-flex;align-items:center;justify-content:center;gap:15px;background:var(--gold);color:#17150f;font-weight:600;font-size:12px;padding:13px 20px;border:1px solid var(--gold);transition:background .2s}.primary:hover{background:var(--gold-light)}.textlink{color:var(--gold-light);font-size:12px;border-bottom:1px solid #665638;padding:5px 0}.hero-art{position:relative;min-height:340px;display:grid;place-items:center}.hero-art svg{width:min(100%,500px);height:auto;filter:drop-shadow(0 6px 16px #0004)}.art-caption{position:absolute;bottom:8px;right:0;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.17em}.metrics{border-bottom:1px solid var(--line);background:#161610}.metric-grid{display:grid;grid-template-columns:repeat(3,1fr)}.metric{padding:24px 26px;border-right:1px solid var(--line);display:flex;gap:15px;align-items:center}.metric:first-child{padding-left:0}.metric:last-child{border:0}.metric strong{font:500 42px/1 var(--serif);color:var(--gold-light);white-space:nowrap}.metric span{font-size:11px;color:var(--muted);line-height:1.45}.catalogue{padding:70px 0 76px}.heading-row{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:25px}.heading-row h2,.method h2{font-size:clamp(40px,5vw,64px);margin-top:9px;letter-spacing:-.03em}.heading-row p{max-width:400px;color:var(--muted);font-size:13px}.controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:17px}.search{flex:1;min-width:220px;position:relative}.search svg{position:absolute;left:15px;top:15px;pointer-events:none}.search input,select{width:100%;color:var(--paper);background:#181812;border:1px solid var(--line);padding:13px 16px;border-radius:0;height:49px}.search input{padding-left:43px}.search input::placeholder{color:var(--muted)}.sort{min-width:175px}.filters{display:flex;gap:8px;flex-wrap:wrap;padding:0 0 19px}.filter{border:1px solid var(--line);background:transparent;color:var(--muted);padding:8px 13px;font-size:11px}.filter[aria-pressed=true]{border-color:var(--gold);background:#2a261a;color:var(--gold-light)}.filter:hover{color:var(--gold-light)}.result-row{border-top:1px solid var(--line);padding:14px 0;display:flex;justify-content:space-between;gap:14px;align-items:center;font-size:11px;letter-spacing:.06em;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);gap:1px;background:var(--line)}.entry{background:var(--panel);position:relative;display:flex;flex-direction:column;min-height:266px;padding:24px 24px 19px;transition:background .22s}.entry:hover{background:#242116}.entry:focus-within{outline:2px solid var(--gold);outline-offset:-2px}.entry[data-featured=true]{background:linear-gradient(145deg,#242119,#181814 65%)}.entry-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:24px}.index{font-family:var(--serif);font-size:19px;color:#b4a27a}.badge{display:inline-flex;align-items:center;gap:6px;font-size:9px;line-height:1.3;text-transform:uppercase;letter-spacing:.085em;padding:5px 7px;border:1px solid #514a33;color:var(--gold-light)}.badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}.badge[data-kind=chiefdom]{color:var(--green);border-color:#485240}.badge[data-kind=tentative]{color:#e4ac85;border-color:#644836}.entry h3{font-size:38px;letter-spacing:-.025em;overflow-wrap:anywhere}.hindi{font-family:'Noto Sans Devanagari',sans-serif;color:var(--muted);font-size:14px;margin-top:5px}.entry .place{color:var(--gold);font-size:11px;margin:12px 0 8px;letter-spacing:.015em}.entry p{color:var(--muted);font-size:12px;line-height:1.7;margin-bottom:19px}.entry-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line);color:var(--gold-light);font-size:11px}.entry-link::after{content:"";position:absolute;inset:0}.entry-bottom .arrow{font-size:20px;line-height:1}.empty{padding:38px;text-align:center;border:1px solid var(--line);color:var(--muted)}.method{background:#1b1a14;border-block:1px solid var(--line);padding:64px 0}.method-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:48px}.method p{font-size:14px;color:var(--muted);margin-top:18px;max-width:520px}.evidence-row{display:grid;grid-template-columns:135px 1fr;gap:20px;padding:19px 0;border-bottom:1px solid var(--line);align-items:start}.evidence-row:first-child{padding-top:0}.evidence-row:last-child{border-bottom:0;padding-bottom:0}.evidence-row p{margin:0;font-size:13px}.sources{padding:65px 0}.source-list{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}.source-list li{background:var(--panel);padding:20px}.source-list strong{color:var(--paper);font-size:14px;font-weight:500;display:block}.source-list p{color:var(--muted);font-size:12px;margin:6px 0 12px}.source-list a{color:var(--gold-light);font-size:12px;border-bottom:1px solid #665638}.footer{background:#0d0d0b;border-top:1px solid var(--line);padding:25px 0}.footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}.footer small{color:var(--muted);font-size:11px}.footer a{color:var(--gold)}.article-hero{background:radial-gradient(ellipse at 90% 0,#352e1c,#1b1a14 50%,#11110e 82%);border-bottom:1px solid var(--line);padding:45px 0 55px}.back{display:inline-flex;align-items:center;gap:10px;color:var(--gold);font-size:12px;margin-bottom:35px}.article-hero h1{font-size:clamp(65px,10vw,112px);letter-spacing:-.055em;margin:18px 0 10px}.article-hero .hindi{font-size:24px}.article-hero .place{color:var(--gold-light);margin:18px 0 10px;font-size:14px}.article-hero .lede{font-size:18px;max-width:800px;color:var(--text)}.article-main{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:60px;padding-block:52px 75px}.article-text h2{font-size:37px;margin:0 0 14px}.article-text section{margin-bottom:36px}.article-text p{margin:0 0 16px;color:var(--text);line-height:1.85}.article-text .note{background:#201d15;border-left:2px solid var(--gold);padding:18px 22px;color:var(--muted);font-size:13px}.aside{align-self:start;position:sticky;top:100px}.factbox{border:1px solid var(--line);background:var(--panel);padding:23px}.factbox dl{margin:15px 0 0}.factbox dt{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin-top:16px}.factbox dd{margin:5px 0 0;color:var(--text);font-size:13px}.article-sources{list-style:none;padding:0;margin:0}.article-sources li{border-top:1px solid var(--line);padding:13px 0}.article-sources a{color:var(--gold-light);font-size:14px}.article-sources small{display:block;color:var(--muted);font-size:12px}.article-nav{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:25px}.article-nav a{color:var(--gold-light);font-size:12px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:950px){.wrap{width:calc(100% - 48px)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-inner{min-height:450px}.hero-art{min-height:280px}.article-main{gap:32px;grid-template-columns:minmax(0,1fr) 235px}.links{gap:17px}}
+@media(max-width:650px){.wrap{width:calc(100% - 32px)}.nav-inner{min-height:64px;flex-wrap:wrap;gap:0}.brand-label{font-size:18px}.brand-small{font-size:8px}.mark{width:29px;height:29px}.nav-toggle{display:block}.links{display:none;width:100%;flex-direction:column;align-items:stretch;gap:0;padding:8px 0 14px}.links.open{display:flex}.links a{padding:11px}.hero-inner{display:block;min-height:0;padding-block:42px 25px}.crumb{margin-bottom:28px}.hero h1{font-size:clamp(58px,12vw,82px)}.hero-art{min-height:0;margin-top:28px}.hero-art svg{max-width:320px}.art-caption{position:static;margin-top:7px}.metric{display:block;padding:15px 10px}.metric strong{font-size:31px;display:block;margin-bottom:6px}.metric span{font-size:10px}.heading-row{display:block}.heading-row p{margin-top:12px}.catalogue,.sources{padding:45px 0}.grid{grid-template-columns:1fr}.entry{min-height:245px}.controls{gap:8px}.sort{width:100%}.method{padding:40px 0}.method-grid,.article-main{display:block}.evidence{margin-top:30px}.evidence-row{grid-template-columns:1fr;gap:9px}.source-list{grid-template-columns:1fr}.article-hero{padding:28px 0 38px}.article-main{padding:33px 0 46px}.article-hero .lede{font-size:15px}.aside{position:static;margin-bottom:30px}.article-text h2{font-size:32px}.article-main{display:flex;flex-direction:column}.aside{order:-1}.article-nav{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
 </head>
 <body>
-
-  <nav>
-    <a href="index.html" class="nav-brand">THE MEENA ARCHIVE</a>
-    <ul class="nav-links">
-      <li><a href="kingdoms.html">Kingdoms</a></li>
-      <li><a href="clans.html" class="active">Clans</a></li>
-      <li><a href="forts.html">Forts</a></li>
-      <li><a href="research.html">Research</a></li>
-    </ul>
-  </nav>
-
-  <div class="page-hero">
-    <p class="breadcrumb"><a href="index.html">Archive</a> &nbsp;/&nbsp; Clans</p>
-    <h1 class="page-title">Clans</h1>
-    <p class="page-sub">The Meena are organised into numerous gotras (clan lineages), each with distinct territorial, ritual and genealogical identities. Click any clan to read its full entry.</p>
-  </div>
-
-  <div class="filter-bar">
-    <button class="filter-btn active" onclick="filterClans('all', this)">All Clans</button>
-    <button class="filter-btn" onclick="filterClans('jaipur', this)">Jaipur Region</button>
-    <button class="filter-btn" onclick="filterClans('alwar', this)">Alwar Region</button>
-    <button class="filter-btn" onclick="filterClans('sawai', this)">Sawai Madhopur</button>
-    <button class="filter-btn" onclick="filterClans('bharatpur', this)">Bharatpur Region</button>
-  </div>
-
-  <div class="clans-grid" id="clans-grid">
-
-    <div class="clan-card" data-region="jaipur" onclick="openModal('susawat')">
-      <span class="clan-gotra">Gotra · Recorded</span>
-      <div class="clan-name">Susawat</div>
-      <div class="clan-region">📍 Amber / Jaipur district</div>
-      <p class="clan-desc">One of the most historically prominent Meena clans, associated with pre-Kachhwaha authority at Amber fort.</p>
-    </div>
-
-    <div class="clan-card" data-region="sawai" onclick="openModal('mina-rawat')">
-      <span class="clan-gotra">Gotra · Active</span>
-      <div class="clan-name">Mina Rawat</div>
-      <div class="clan-region">📍 Sawai Madhopur</div>
-      <p class="clan-desc">A clan with documented territorial presence in the Ranthambore region, with historical ties to forest and hill territories.</p>
-    </div>
-
-    <div class="clan-card" data-region="alwar" onclick="openModal('charana')">
-      <span class="clan-gotra">Gotra · Recorded</span>
-      <div class="clan-name">Charana</div>
-      <div class="clan-region">📍 Alwar Hills</div>
-      <p class="clan-desc">Hill-based clan of the Aravalli range, noted in colonial settlement records for persistent land rights in the hill tracts.</p>
-    </div>
-
-    <div class="clan-card" data-region="bharatpur" onclick="openModal('dhakar')">
-      <span class="clan-gotra">Gotra · Active</span>
-      <div class="clan-name">Dhakar</div>
-      <div class="clan-region">📍 Bharatpur / Dausa</div>
-      <p class="clan-desc">A numerically significant clan across the eastern Rajasthan plains, with documented agricultural and zamindari rights.</p>
-    </div>
-
-    <div class="clan-card" data-region="jaipur" onclick="openModal('nangal')">
-      <span class="clan-gotra">Gotra · Active</span>
-      <div class="clan-name">Nangal</div>
-      <div class="clan-region">📍 Jaipur district</div>
-      <p class="clan-desc">Known for ritual and ceremonial roles within the Meena community, the Nangal clan maintains strong oral genealogical traditions.</p>
-    </div>
-
-    <div class="clan-card" data-region="sawai" onclick="openModal('berwa')">
-      <span class="clan-gotra">Gotra · Active</span>
-      <div class="clan-name">Berwa</div>
-      <div class="clan-region">📍 Karauli / Sawai Madhopur</div>
-      <p class="clan-desc">Predominantly settled along the Chambal corridor, with strong community memory of pre-colonial territorial rights.</p>
-    </div>
-
-    <div class="clan-card" data-region="alwar" onclick="openModal('kheradiya')">
-      <span class="clan-gotra">Gotra · Recorded</span>
-      <div class="clan-name">Kheradiya</div>
-      <div class="clan-region">📍 Alwar / Bharatpur</div>
-      <p class="clan-desc">A clan bridging the Alwar and Bharatpur districts, appearing in both Rajput-era chronicles and British revenue records.</p>
-    </div>
-
-    <div class="clan-card" data-region="jaipur" onclick="openModal('toda')">
-      <span class="clan-gotra">Gotra · Active</span>
-      <div class="clan-name">Toda</div>
-      <div class="clan-region">📍 Tonk / Jaipur</div>
-      <p class="clan-desc">One of the clans that lent its name to the town of Toda Bhim, reflecting historic territorial rootedness in the region.</p>
-    </div>
-
-    <div class="clan-card" data-region="sawai" onclick="openModal('rawal')">
-      <span class="clan-gotra">Gotra · Active</span>
-      <div class="clan-name">Rawal</div>
-      <div class="clan-region">📍 Sawai Madhopur / Bundi</div>
-      <p class="clan-desc">Associated with the Hadoti region, the Rawal clan appears in Rajput-era inscriptions as participants in local political arrangements.</p>
-    </div>
-
-  </div>
-
-  <!-- MODAL -->
-  <div class="clan-detail-modal" id="clanModal" onclick="closeModal(event)">
-    <div class="modal-inner">
-      <button class="modal-close" onclick="closeModalDirect()">✕ Close</button>
-      <span class="modal-tag" id="modal-tag">Clan Entry</span>
-      <h2 class="modal-title" id="modal-title">—</h2>
-      <div class="modal-body" id="modal-body"></div>
-      <div class="modal-meta" id="modal-meta"></div>
-    </div>
-  </div>
-
-  <footer>
-    <div class="footer-brand">THE MEENA ARCHIVE</div>
-    <p class="footer-note">Clan entries compiled from gazetteers, vanshavallis, and secondary scholarship.</p>
-  </footer>
-
-  <script>
-    const clans = {
-      susawat: {
-        tag: 'Clan · Jaipur Region · Pre-11th century',
-        title: 'Susawat',
-        body: `<p>The Susawat clan of the Meena is historically associated with the Amber region of present-day Jaipur district. They are traditionally credited as the original holders of the Amber hill fort before the Kachhwaha Rajput clans established their dominance over the territory, a transition that local traditions place somewhere in the 10th–12th centuries CE.</p>
-        <p>Even after the political transition, Susawat Meena retained roles as gatekeepers and ritual custodians at the Amber fort complex — a form of symbolic continuity that persisted into the Mughal era. Colonial gazetteers of the late 19th century document Susawat settlements across Jaipur district.</p>
-        <p>The clan's oral genealogies (vanshavallis) preserved by community bards represent one of the few internally generated historical sources for early Meena political presence in the Dhundhar region.</p>`,
-        meta: { 'Primary Territory': 'Amber / Jaipur district', 'Period of Documented Presence': 'Pre-11th century CE onwards', 'Key Sources': 'Colonial gazetteers, community vanshavallis', 'Current Distribution': 'Jaipur, Dausa districts' }
-      },
-      'mina-rawat': {
-        tag: 'Clan · Sawai Madhopur Region · Medieval–Present',
-        title: 'Mina Rawat',
-        body: `<p>The Mina Rawat clan has historically been associated with the Ranthambore region of Sawai Madhopur, one of the most strategically significant hill territories in eastern Rajasthan. The fort of Ranthambore — later associated with Chahamana (Chauhan) Rajput resistance against the Delhi Sultanate — was an area of significant Meena territorial presence.</p>
-        <p>This clan appears in colonial settlement records as holders of rights in forest tracts adjacent to the Ranthambore hills, and community memory preserves accounts of interaction with successive political authorities — Rajput, Mughal, and British.</p>`,
-        meta: { 'Primary Territory': 'Sawai Madhopur, Ranthambore corridor', 'Period': 'Medieval onwards', 'Key Sources': 'British settlement reports, oral traditions', 'Current Distribution': 'Sawai Madhopur, Karauli' }
-      },
-      charana: {
-        tag: 'Clan · Alwar Region · Medieval–Present',
-        title: 'Charana',
-        body: `<p>The Charana Meena are predominantly settled in the Aravalli hill tracts of Alwar district. The hill terrain provided this clan with a degree of autonomy that plains-based communities rarely maintained through successive political transitions.</p>
-        <p>British revenue settlement records from the 1860s–1890s document Charana Meena as holders of hill-tract rights that predated British administration. Negotiations over these rights form part of the broader colonial history of tribal land tenure in Rajasthan.</p>`,
-        meta: { 'Primary Territory': 'Alwar Hills, Aravalli range', 'Period': 'Medieval onwards', 'Key Sources': 'Alwar State Gazetteer, British settlement reports', 'Current Distribution': 'Alwar, Bharatpur districts' }
-      },
-      dhakar: {
-        tag: 'Clan · Bharatpur / Dausa Region · Medieval–Present',
-        title: 'Dhakar',
-        body: `<p>The Dhakar are among the more numerically significant Meena clans of the eastern Rajasthan plains. Their historical presence spans Bharatpur and Dausa districts, with documented rights as zamindars and agricultural settlement holders.</p>
-        <p>The clan's position in the plains-agrarian economy — as distinct from hill-based clans — meant earlier and deeper integration with successive revenue extraction systems, from Mughal mansabdari to colonial settlement.</p>`,
-        meta: { 'Primary Territory': 'Bharatpur, Dausa districts', 'Period': 'Medieval onwards', 'Key Sources': 'Mughal revenue records, colonial gazetteers', 'Current Distribution': 'Bharatpur, Dausa, Alwar' }
-      },
-      nangal: {
-        tag: 'Clan · Jaipur Region · Present',
-        title: 'Nangal',
-        body: `<p>The Nangal clan is known within Meena community memory for its custodial and ritual roles. The oral genealogical traditions maintained by Nangal elders have been an important source for reconstructing Meena kinship structures and territorial histories.</p>
-        <p>Settlement patterns suggest concentration in Jaipur district, with the clan playing roles in community religious organization through the historical period.</p>`,
-        meta: { 'Primary Territory': 'Jaipur district', 'Period': 'Historically continuous', 'Key Sources': 'Community oral traditions', 'Current Distribution': 'Jaipur, Tonk districts' }
-      },
-      berwa: {
-        tag: 'Clan · Chambal Corridor · Medieval–Present',
-        title: 'Berwa',
-        body: `<p>The Berwa Meena are settled along the Chambal corridor and in the Karauli–Sawai Madhopur region. Community historical memory places the Berwa among those clans that maintained territorial rights in the ravine-and-valley landscape of the Chambal basin through significant political transitions.</p>
-        <p>The Chambal's geographic character — its deep ravines providing natural refuge — has shaped the Berwa clan's historical relationship with state authority in distinctive ways.</p>`,
-        meta: { 'Primary Territory': 'Karauli, Chambal basin', 'Period': 'Medieval onwards', 'Key Sources': 'British criminal tribe records (contested), oral traditions', 'Current Distribution': 'Karauli, Sawai Madhopur' }
-      },
-      kheradiya: {
-        tag: 'Clan · Alwar / Bharatpur · Recorded',
-        title: 'Kheradiya',
-        body: `<p>The Kheradiya clan occupies the transitional zone between the Alwar and Bharatpur districts, an area that historically bridged hill-based and plains-based Meena settlement patterns. Their appearance in both Rajput-era chronicles and British-era revenue documents points to a long presence in this corridor.</p>`,
-        meta: { 'Primary Territory': 'Alwar–Bharatpur corridor', 'Period': 'Medieval onwards', 'Key Sources': 'State chronicles, revenue records', 'Current Distribution': 'Alwar, Bharatpur' }
-      },
-      toda: {
-        tag: 'Clan · Tonk / Jaipur Region · Active',
-        title: 'Toda',
-        body: `<p>The Toda clan is of particular toponymic significance: the town of Toda Bhim in Karauli district is traditionally associated with Meena settlement and likely preserves a Meena clan name in its toponym. This kind of place-name evidence is often the only indicator of pre-Rajput Meena territorial presence in a given location.</p>`,
-        meta: { 'Primary Territory': 'Tonk, Karauli, Jaipur districts', 'Period': 'Medieval onwards', 'Key Sources': 'Toponymic evidence, community memory', 'Current Distribution': 'Tonk, Jaipur, Karauli' }
-      },
-      rawal: {
-        tag: 'Clan · Hadoti Region · Active',
-        title: 'Rawal',
-        body: `<p>The Rawal clan of the Meena is concentrated in the Sawai Madhopur and Bundi corridor, the transition zone between eastern Rajasthan and the Hadoti region. They appear in Rajput-era inscriptions as participants in local political arrangements, suggesting integration into the regional political economy while maintaining distinct community identity.</p>`,
-        meta: { 'Primary Territory': 'Sawai Madhopur, Bundi', 'Period': 'Medieval onwards', 'Key Sources': 'Rajput inscriptions, community records', 'Current Distribution': 'Sawai Madhopur, Bundi, Kota' }
-      }
-    };
-
-    function openModal(id) {
-      const c = clans[id];
-      if (!c) return;
-      document.getElementById('modal-tag').textContent = c.tag;
-      document.getElementById('modal-title').textContent = c.title;
-      document.getElementById('modal-body').innerHTML = c.body;
-      const meta = document.getElementById('modal-meta');
-      meta.innerHTML = Object.entries(c.meta).map(([k,v]) => `<div class="meta-item"><label>${k}</label><span>${v}</span></div>`).join('');
-      document.getElementById('clanModal').classList.add('open');
-      document.body.style.overflow = 'hidden';
-    }
-    function closeModal(e) { if (e.target.id === 'clanModal') closeModalDirect(); }
-    function closeModalDirect() { document.getElementById('clanModal').classList.remove('open'); document.body.style.overflow = ''; }
-
-    function filterClans(region, btn) {
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.querySelectorAll('.clan-card').forEach(card => {
-        card.style.display = (region === 'all' || card.dataset.region === region) ? 'block' : 'none';
-      });
-    }
-  </script>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Main navigation"><div class="wrap nav-inner">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true"><span>M</span></span><span class="brand-label">The Meena Archive<span class="brand-small">History · Culture · Memory</span></span></a>
+<button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+<ul class="links" id="nav-links"><li><a href="kingdoms.html">Kingdoms</a></li><li><a href="clans.html" aria-current="page">Clans</a></li><li><a href="forts.html">Forts</a></li><li><a href="research.html">Research</a></li></ul>
+</div></nav>
+<main id="main">
+<div id="archive-view">
+<header class="hero"><div class="wrap hero-inner">
+<div><div class="crumb"><a href="index.html">Archive</a> / Clans &amp; chiefdoms</div><div class="eyebrow">Catalogue 02 / Lineages of Rajasthan</div><h1>Clans &amp;<em>Chiefdoms</em></h1><p>Explore Meena kinship, inherited memory and historical centres of authority. Twenty profiles bring together published scholarship, bardic accounts and carefully labelled historical traditions.</p><div class="actions"><a class="primary" href="#catalogue">Explore the catalogue <span aria-hidden="true">↓</span></a><a class="textlink" href="#method">How we document history ↗</a></div></div>
+<div class="hero-art" aria-hidden="true">
+<svg viewBox="0 0 420 390" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#8d7951" opacity=".35"/></pattern><radialGradient id="disc"><stop stop-color="#302b1e"/><stop offset="1" stop-color="#171711"/></radialGradient></defs>
+<circle cx="210" cy="188" r="173" fill="url(#disc)" stroke="#77643b" stroke-width=".8"/><circle cx="210" cy="188" r="159" fill="url(#dots)" stroke="#625331" stroke-width=".7" stroke-dasharray="2 5"/><circle cx="210" cy="188" r="143" fill="none" stroke="#55482c" stroke-width=".6"/>
+<g stroke="#65583a" stroke-width=".7" fill="none" opacity=".6"><path d="M62 220 Q95 176 135 187T202 153 290 151 357 120"/><path d="M57 236 Q103 193 144 208T218 167 294 168 363 133"/><path d="M63 253 Q104 209 153 228T231 184 297 184 358 150"/><path d="M79 272 Q119 228 169 245T249 200 305 202 349 170"/><path d="M95 290 Q142 245 184 261T264 216 314 225 337 190"/><path d="M119 307 Q158 271 198 279T275 242 322 245"/><path d="M145 322 Q183 286 225 295T288 269 307 263"/></g>
+<g fill="#141410" stroke="#c3a66b" stroke-width="1.2" stroke-linejoin="round"><path d="M105 249V211h12v-11h13v11h12v26h26v-53h13v-12h13v12h13v-12h13v12h13v53h23v-35h12v-11h12v11h12v-11h12v11h12v40l-8 12H113Z"/><path d="M185 238v-18a16 16 0 0 1 32 0v18" fill="none"/><path d="M105 249H315M131 219v13m145-12v10M168 190h65" fill="none"/></g>
+<g fill="#dbbc79" stroke="#dbbc79" stroke-width=".8"><path d="M210 26v20m-10-10h20M210 337v20m-10-10h20M35 188h20m-10-10v20M365 188h20m-10-10v20" fill="none"/><circle cx="210" cy="98" r="3"/><path d="M210 105v36" stroke-dasharray="2 4"/><path d="m210 145-5-8h10Z"/></g>
+<text x="210" y="75" text-anchor="middle" font-size="9" fill="#b9a373" letter-spacing="3" font-family="Georgia">DHUNDHAR</text><text x="210" y="319" text-anchor="middle" font-size="9" fill="#b9a373" letter-spacing="2" font-family="Georgia">LAND · LINEAGE · MEMORY</text></svg>
+<div class="art-caption">Illustrative motif · Not a historical map</div></div>
+</div></header>
+<div class="metrics"><div class="wrap metric-grid"><div class="metric"><strong>20</strong><span>Selected lineage<br>profiles</span></div><div class="metric"><strong>8</strong><span>Featured historical<br>entries</span></div><div class="metric"><strong>3</strong><span>Evidence<br>categories</span></div></div></div>
+<section class="wrap catalogue" id="catalogue"><div class="heading-row"><div><div class="eyebrow">Explore / The catalogue</div><h2>Lineage index</h2></div><p>Search by clan, spelling, historical centre or region. Select any entry to open its dedicated research profile.</p></div>
+<div class="controls"><label class="search"><span class="sr-only">Search clans</span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#b9a373" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" id="search" placeholder="Search a gotra or place…" autocomplete="off"></label><label class="sort"><span class="sr-only">Sort profiles</span><select id="sort"><option value="featured">Archive order</option><option value="az">Name: A–Z</option><option value="za">Name: Z–A</option></select></label></div>
+<div class="filters" id="filters" aria-label="Filter clan entries"><button class="filter" data-filter="all" aria-pressed="true">All lineages</button><button class="filter" data-filter="featured" aria-pressed="false">Featured</button><button class="filter" data-filter="tradition" aria-pressed="false">Historical traditions</button><button class="filter" data-filter="chiefdom" aria-pressed="false">Chiefdom accounts</button><button class="filter" data-filter="tentative" aria-pressed="false">Under research</button></div>
+<div class="result-row"><span id="result-count" role="status" aria-live="polite">20 lineages</span><span>Catalogue / English &amp; selected Hindi names</span></div><div class="grid" id="clans-grid"></div><p class="empty" id="empty" hidden>No matching entries. Try a different name or clear the filters.</p><noscript><p class="empty">Enable JavaScript to explore the interactive catalogue and individual profiles.</p></noscript>
+</section>
+<section class="method" id="method"><div class="wrap method-grid"><div><div class="eyebrow">Editorial approach</div><h2>Evidence before certainty.</h2><p>A recorded tradition is not necessarily proof of a sovereign kingdom. This catalogue uses careful language, distinguishing political centres, chiefly estates and settlement traditions. It is a selected research catalogue, not a definitive classification or a ranking of clans.</p></div><div class="evidence"><div class="evidence-row"><div><span class="badge" data-kind="tradition">Historical tradition</span></div><p>A lineage-place association reported in historical scholarship or historical compilations, often drawing on community memory.</p></div><div class="evidence-row"><div><span class="badge" data-kind="chiefdom">Chiefdom account</span></div><p>A named chief and locality reported in the bardic material discussed by Nandini Sinha Kapur. This does not independently establish sovereign rule.</p></div><div class="evidence-row"><div><span class="badge" data-kind="tentative">Under research</span></div><p>Attribution conflicts, uncertain lineage relationships, or evidence based on a limited source. These entries are included as leads, not settled facts.</p></div></div></div></section>
+<section class="wrap sources" id="sources"><div class="heading-row"><div><div class="eyebrow">Research / Bibliography</div><h2>Read the sources</h2></div><p>Follow the references rather than trusting a claim without context.</p></div><ul class="source-list" id="source-list"></ul></section>
+</div>
+<div id="profile-view" hidden></div>
+</main>
+<footer class="footer"><div class="wrap"><a href="index.html" class="brand-label">The Meena Archive</a><small>Clans &amp; Chiefdoms · A living research catalogue</small><a class="textlink" href="clans.html#sources">Source notes ↗</a></div></footer>
+<script>
+'use strict';
+const sources={
+ kapur:{title:'The Minas: Seeking a Place in History',author:'Nandini Sinha Kapur · 2007 · pp. 129–143 (especially 135–138)',note:'Scholarly analysis of oral histories, chiefdoms and political memory; twelve chiefly estates discussed on p. 137.',url:'https://www.researchgate.net/profile/Biswajit-Das-40/publication/290361242_Communication_processes_volume_2_The_social_and_the_symbolic/links/609e110f299bf1476996564d/Communication-processes-volume-2-The-social-and-the-symbolic.pdf#page=138'},
+ sinha:{title:'Reconstructing Identity and Situating Themselves in History',author:'Nandini Sinha · Indian Historical Review · 2000',note:'Historical scholarship on the Meenas of the Jaipur locality and the reconstruction of community history.',url:'https://doi.org/10.1177/037698360002700103'},
+ appendix:{title:'Reconstructing Identity — Part IX, Appendix 1',author:'Nandini Sinha Kapur · 2021 online republication',note:'Summary of genealogies from Ravat Saraswat’s Meena Itihasa, drawing on accounts maintained by Jagas.',url:'https://www.swadeshionline.in/post/reconstructing-identity-and-situating-themselves-in-history-a-preliminary-note-on-the-meenas-of-jaipur-pt-ix'},
+ madan:{title:'Rulers, Criminals and Denotified Tribe: A Historical Journey of the Meenas',author:'Madan Meena · 2021 · pp. 275–290',note:'Chapter on political history, genealogies and colonial criminalisation. Note 11 discusses Tatwara and Tatu; the full chapter was not consulted for this catalogue.',url:'https://doi.org/10.1007/978-981-16-3424-6_17'},
+ gaz:{title:'Rajasthan District Gazetteer: Karauli',author:'Government of Rajasthan · PDF p. 124',note:'Records Meena gotra names, including Gomladu. It does not identify every lineage with a kingdom.',url:'https://jankalyanfile.rajasthan.gov.in/Content/UploadFolder/OrderEntry/MAN_/2023/Publication/O_040923_ccf2b8eb-47c3-4201-90cd-e702b7f364ec.pdf#page=124'},
+ imperial:{title:'Imperial Gazetteer of India, Vol. XXI',author:'Colonial gazetteer · Rajputana · p. 114',note:'Mentions Parihar Minas in Bundi and Kherar; its colonial categories and biases require critical reading.',url:'https://library.bjp.org/jspui/bitstream/123456789/1908/1/The%20Imperial%20Gazetteer%20of%20India%20Vol-21%20%28Pushkar%20to%20Salween%29.pdf#page=126'},
+ rajras:{title:'Geography of Rajasthan',author:'RajRAS · 2023 · p. 189',note:'Educational compilation of traditional clan-place associations; not primary historical evidence.',url:'https://rajras.in/wp-content/uploads/2024/10/Geography-of-Rajasthan-2023.pdf#page=189'},
+ hindi:{title:'Research Reinforcement — Hindi issue',author:'2024 · PDF p. 2 of article',note:'Published account listing traditional territorial associations, including Banskuan and Dausa. Requires further corroboration.',url:'https://researchreinforcement.com/document/hindi-may-2024/H%2065-70.pdf#page=2'},
+ community:{title:'Meena Samaj — historical compilation',author:'Community website · Chapter 5',note:'An example of competing lineage attributions, including Nayla; not independent primary evidence.',url:'https://meenasamaj.com/%E0%A4%B2%E0%A5%87%E0%A4%96/'}
+};
+const clans=[
+{id:'susawat',name:'Susawat',hi:'सुसावत',aliases:'Soosawat Soosawut Susavat',place:'Amer · Khuntalgarh',region:'Jaipur / Dhundhar',kind:'tradition',featured:true,summary:'Associated with the pre-Kachhwaha political traditions of Amer and the chiefly estate of Khuntalgarh.',refs:['kapur','rajras'],sections:[['Amer and political memory','Amer is an important centre in narratives concerning Meena authority before Kachhwaha rule. The Susawat name occurs in modern compilations of these historical traditions. The dating and details of the political transition vary across accounts.'],['Khuntalgarh in bardic literature','In her study of chiefly estates, historian Nandini Sinha Kapur reproduces an account connecting Khuntalgarh (later Seesawash) with Rao Bhatti and the Soosawat lineage. This is a specific documented tradition rather than an independently dated charter.'],['Reading the historical landscape','The existing fort and palace complex at Amer should not be treated as evidence that a particular earlier clan constructed every surviving structure. Clan histories, archaeology and building chronology must be examined separately.']],note:'No precise date of Susawat sovereignty or construction of the present Amer fort is established here.'},
+{id:'chanda',name:'Chanda',hi:'चांदा',aliases:'Chanda Chandaa',place:'Khoh-Gong',region:'Jaipur / Dhundhar',kind:'tradition',featured:true,summary:'Central to community narratives of early political authority at Khoh-Gong.',refs:['appendix','sinha','rajras'],sections:[['Khoh-Gong and Dhundhar','Community histories connect the Chanda lineage with Khoh-Gong, an early centre in the Jaipur region. Genealogical accounts discussed by Nandini Sinha Kapur recount the authority of a Meena chief and the changing relationship with the Kachhwaha ruling family.'],['Alansimha in community memory','Versions of the story of Alansimha and Dhola Rae differ in how they describe the transfer of power. In some traditions, kinship and ritual legitimacy are foregrounded; in others, the transition is presented as conflict.'],['History and its reconstruction','The traditions are important evidence for how the community remembers its political past, but they should not be converted into an exact dynastic chronology without independent support.']],note:'The ruler’s clan affiliation and events associated with him are presented as historical traditions, not a verified reign list.'},
+{id:'sira',name:'Sira / Seera',hi:'सीहरा',aliases:'Sihra Seehra Seerra Sheera Sira Seera',place:'Manch · Jamwa Ramgarh',region:'Jaipur / Dhundhar',kind:'tradition',featured:true,summary:'The lineage appears in accounts of the fortified locality of Manch, later associated with Ramgarh.',refs:['kapur','appendix','rajras'],sections:[['A political centre at Manch','Traditional accounts identify Manch (also rendered Maunch) with Meena authority in the area now associated with Jamwa Ramgarh. Kapur reproduces a bardic list linking Seehra or Manch to a Seera chief.'],['A named chief','The list names Rao Bhanotji. Other genealogical accounts discuss different figures and successive chiefs; the narratives need not describe identical events or generations.'],['Interpreting the tradition','The history of Manch illustrates the significance of hill settlements and local political authority in Dhundhar. Its chronology and the boundaries of any chiefdom are not established in the available material.']],note:'Sira, Seera and related spellings are grouped for discovery, not asserted to be universally interchangeable.'},
+{id:'nandla',name:'Nandla / Nandhla',hi:'नांदला',aliases:'Nandhla Nandala Badgoti Bad-Goti बड़गोती',place:'Gatore · Jhotwara · Jamroli',region:'Jaipur / Dhundhar',kind:'tradition',featured:true,summary:'Genealogies associate the Nandhla lineage with a group of historical centres in the Jaipur area.',refs:['appendix','rajras'],sections:[['The Jaipur locality','The appendix to Kapur’s study recounts traditions of Nandhla estates at Jamroli, Getoreghati and Jethwara. These spellings are preserved in the source; the catalogue uses familiar modern spellings where the association is clear.'],['Genealogical memory','The account traces the Nandhla lineage through a story involving the sage Nadho and a daughter of Rao Chanda. This is a community origin narrative, not independently established genealogy.'],['Names and identity','Some educational compilations associate Nandla with Badgoti. Local genealogical research is needed to determine whether this identification applies in every context.']],note:'The precise extent of each estate and the equivalence of lineage names remain open questions.'},
+{id:'gomladu',name:'Gomladu',hi:'गोमलाडू',aliases:'Gomlad Gomladu Gomladoo Nain Naen Nahn Nahan',place:'Nain / Nahan',region:'Dhundhar / Aravalli',kind:'tradition',featured:true,summary:'Traditionally associated with Nain, where archaeological accounts describe surviving fortifications.',refs:['kapur','appendix','gaz','rajras'],sections:[['The fortified settlement of Nain','Historical narratives identify Nain as a Meena centre. Accounts of Alexander Cunningham’s visit describe traces of ruined fortifications at the settlement, supporting the historic significance of the site.'],['Gomladu and the memory of Nain','A clan-place association between Gomladu and Nain appears in an educational compilation. The Karauli district gazetteer also records Gomladu as a Meena gotra, although it does not itself establish the clan’s rule at Nain.'],['Political scale and archaeology','Oral traditions describe a network of forts and gates. Kapur cautions that the known evidence more securely supports chiefly authority than a formally organised kingdom of specified size.']],note:'Physical remains support the historical importance of Nain, not every claim about its rulers or territorial boundaries.'},
+{id:'tatu',name:'Tatu',hi:'तातू',aliases:'Taatu टाटू Tatwara',place:'Tatwara · Ranthambore region',region:'Eastern Rajasthan',kind:'tradition',featured:true,summary:'The origin tradition of Tatu is associated with Tatwara and a wider Ranthambore-area landscape.',refs:['madan','rajras'],sections:[['Tatwara as a lineage centre','Madan Meena’s historical chapter, in note 11, records a tradition identifying Tatwara as the original home of the Tatu clan. It also mentions remains of a fort wall near the village.'],['The origin account','The same note relates the traditional story of a chief named Dashrath of the Guhilot lineage and the later adoption of Tatu as a gotra name. It is best understood as a lineage origin tradition.'],['Ranthambore and the evidence','Some regional compilations connect Tatu with Ranthambore. That association does not by itself demonstrate that the clan controlled or constructed the surviving Ranthambore fort.']],note:'The source supports a Tatwara-associated origin tradition; direct evidence of Tatu rule over Ranthambore is still needed.'},
+{id:'ushara',name:'Ushara / Parihar',hi:'उषारा / परिहार',aliases:'Usara Osara Pratihar Parihar Kherar',place:'Bundi · Kherar',region:'Hadoti / Eastern Rajasthan',kind:'tentative',featured:true,summary:'Two lineage designations associated with the Bundi region; their precise relationship requires investigation.',refs:['imperial','rajras'],sections:[['Bundi and Kherar','A regional compilation links Ushara to Bundi. A separate reference in the Imperial Gazetteer records Parihar Minas in Bundi and in the Kherar tract around Jahazpur and Deoli.'],['An unresolved relationship','The two references are not equivalent proof that Ushara and Parihar are always the same lineage. They are grouped here as a research topic, with the distinction explicitly retained.'],['Reading colonial records critically','The gazetteer provides a useful historical reference to community names and settlement patterns, but its descriptions reflect colonial assumptions and should not be repeated uncritically.']],note:'This is a combined research entry, not a claim that Ushara, Parihar and all their spelling variants are identical.'},
+{id:'jhirwal',name:'Jhirwal',hi:'झिरवाल',aliases:'Jharwal Jhirwal Nayala Nayla',place:'Nayla (contested)',region:'Eastern Rajasthan',kind:'tentative',featured:true,summary:'The attribution of Nayla to Jhirwal occurs in a regional compilation but conflicts with another account.',refs:['rajras','community'],sections:[['A contested historical association','A regional table links Jhirwal with Nayla. A community publication attributes the same place to another lineage. Neither reference by itself provides a securely dated primary document establishing political control.'],['What further research requires','Local genealogies, surviving revenue records, historical maps and dated inscriptions may help clarify whether multiple chiefs, variant names or different periods explain the conflicting accounts.']],note:'Nayla is a lead for research, not a confirmed Jhirwal kingdom.'},
+{id:'khoda',name:'Khoda',aliases:'Khoda',place:'Bilot',region:'Dhundhar',kind:'chiefdom',summary:'A named lineage in the bardic account of Bilot and the chief Bedajia.',refs:['kapur'],chief:'Bedajia',detail:'Kapur’s discussion of the twelve chiefly estates records Khoda Mina in connection with Bilot and Bedajia. The account supplies a specific clan-place association for further local historical investigation.'},
+{id:'benara',name:'Benara',aliases:'Benara Benada',place:'Chapradi',region:'Dhundhar',kind:'chiefdom',summary:'Associated with Lawaji and Chapradi in a record of traditional Meena chiefships.',refs:['kapur'],chief:'Lawaji',detail:'The bardic list discussed by Kapur identifies Lawaji of the Benara lineage with Chapradi. Whether Benara and Benada are spelling variants in this context needs confirmation.'},
+{id:'dewarwal',name:'Dewarwal',aliases:'Dewarwal Devadwal Davidwal',place:'Manota',region:'Jamwa Ramgarh / Dhundhar',kind:'chiefdom',summary:'Linked with Bikuji and the chiefly estate identified as Manota.',refs:['kapur'],chief:'Bikuji',detail:'Kapur reproduces a reference to a locality called Bichlanolates, identified as Manota, and to Bikuji of the Dewarwal lineage. The name spellings reflect the published account.'},
+{id:'sogan',name:'Sogan',aliases:'Sogan Saugan Saugun',place:'Boojh',region:'Jamwa Ramgarh / Dhundhar',kind:'chiefdom',summary:'The chiefly tradition of Sogan or Boojh names Tewaji.',refs:['kapur'],chief:'Tewaji',detail:'The estate of Sogan, also identified as Boojh in Jamwa Ramgarh, appears in the bardic list with a chief named Tewaji of the Sogan group.'},
+{id:'mewal',name:'Mewal',aliases:'Mewal Mewaal',place:'Nareth · Anthli',region:'Thanagazi area',kind:'chiefdom',summary:'The bardic account connects Salojhi of the Mewal lineage with two localities near Thanagazi.',refs:['kapur'],chief:'Salojhi',detail:'Nareth and Anthli are both linked to Salojhi of the Mewal lineage in Kapur’s reproduced list. These associations are recorded traditions rather than a reconstruction of a single territorial kingdom.'},
+{id:'dhiyawan',name:'Dhiyawan',aliases:'Dhyawan Dhiyawan Dhyavana',place:'Dhyawan',region:'Jamwa Ramgarh / Dhundhar',kind:'chiefdom',summary:'The Dhyawan account names Bhim, son of Dehla, of the Dhiyawan lineage.',refs:['kapur'],chief:'Bhim',detail:'The published bardic list identifies Bhim, son of Dehla, in connection with Dhyawan in the Jamwa Ramgarh area. It is useful as a starting point for more detailed genealogy.'},
+{id:'mandor',name:'Mandor',aliases:'Mandor Sarjoli',place:'Sarjoli',region:'Jamwa Ramgarh / Dhundhar',kind:'chiefdom',summary:'Associated with the chief Ahrahji and a locality later called Sarjoli.',refs:['kapur'],chief:'Ahrahji',detail:'Kapur’s account describes Mandor, later called Sarjoli, and names Ahrahji of the Mandor lineage. This locality should not be confused automatically with similarly named places elsewhere.'},
+{id:'marg',name:'Marg',aliases:'Marg',place:'Ghatwari',region:'Jamwa Ramgarh / Dhundhar',kind:'chiefdom',summary:'Linked in bardic records with Ghatwari and a chief named Sanga.',refs:['kapur'],chief:'Sanga',detail:'Ghatwari, near Jamwa Ramgarh, is listed with the chief Sanga and the Marg lineage. Further research is needed to establish the chronology and nature of this authority.'},
+{id:'guhilot',name:'Guhilot',hi:'गुहिलोट',aliases:'Gehlot Guhilot Gahlot',place:'Tatwara',region:'Eastern Rajasthan',kind:'tradition',summary:'Appears in the traditional genealogy connecting Dashrath with the emergence of the Tatu lineage.',refs:['madan'],detail:'Madan Meena’s note on Tatwara recounts a community tradition in which Dashrath belonged to the Guhilot lineage. The account explains the later name Tatu through an origin story.',note:'A genealogical association is recorded, not an independently verified separate Guhilot kingdom.'},
+{id:'gothval',name:'Gothval',aliases:'Gothwal Gothval',place:'Gotha · Sikarori · Bhamvaro',region:'Rajasthan',kind:'tradition',summary:'Genealogical memories associate the Gothval lineage with the settlement of Gotha.',refs:['appendix'],detail:'The appendix based on Ravat Saraswat’s genealogical material associates Nimbu Ravat with the settlement of Gotha and records Gothvals in Gotha and nearby villages.',note:'This is a settlement tradition, not evidence of an independent kingdom.'},
+{id:'kumbhani',name:'Kumbhani',aliases:'Kumbhani Kumbhani Banskuan',place:'Banskuan',region:'Rajasthan',kind:'tentative',summary:'Mentioned in modern Hindi historical literature in relation to Banskuan.',refs:['hindi'],detail:'A 2024 Hindi article lists Kumbhani Meenas in connection with Banskuan among traditional political territories. Additional independent sources are required to establish dates or rulers.',note:'Limited published attribution; further evidence needed.'},
+{id:'badgujar',name:'Badgujar',aliases:'Bargujar Badgujar बड़गूजर',place:'Dausa (traditional attribution)',region:'Dausa / Dhundhar',kind:'tentative',summary:'A published Hindi account associates the Badgujar lineage with Dausa.',refs:['hindi'],detail:'The 2024 Hindi article associates Badgujar Meenas with Dausa in its list of historical political centres. The lineage designation is shared across communities and should not be inferred from a surname alone.',note:'The extent and chronology of this association remain unverified.'}
+];
+const labels={tradition:'Historical tradition',chiefdom:'Chiefdom account',tentative:'Under research'};
+const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const $=id=>document.getElementById(id);
+const badge=c=>'<span class="badge" data-kind="'+c.kind+'">'+labels[c.kind]+'</span>';
+let active='all';
+function renderCatalogue(){
+ const q=$('search').value.trim().toLocaleLowerCase();
+ let visible=clans.filter(c=>(active==='all'||(active==='featured'?c.featured:c.kind===active))&&[c.name,c.hi,c.aliases,c.place,c.region,c.summary].join(' ').toLocaleLowerCase().includes(q));
+ if($('sort').value!=='featured')visible.sort((a,b)=>a.name.localeCompare(b.name)*($('sort').value==='az'?1:-1));
+ $('clans-grid').innerHTML=visible.map(c=>'<article class="entry" data-featured="'+Boolean(c.featured)+'"><div class="entry-top"><span class="index">'+String(clans.indexOf(c)+1).padStart(2,'0')+'</span>'+badge(c)+'</div><h3>'+escapeHTML(c.name)+'</h3>'+(c.hi?'<div lang="hi" class="hindi">'+escapeHTML(c.hi)+'</div>':'')+'<div class="place">'+escapeHTML(c.place)+'</div><p>'+escapeHTML(c.summary)+'</p><div class="entry-bottom"><a class="entry-link" href="#clan-'+c.id+'" aria-label="Read '+escapeHTML(c.name)+' profile">'+(c.featured?'Read historical profile':'Explore lineage')+'</a><span aria-hidden="true" class="arrow">↗</span></div></article>').join('');
+ $('result-count').textContent=visible.length+' of '+clans.length+' lineages';
+ $('empty').hidden=visible.length!==0;
+ $('clans-grid').hidden=visible.length===0;
+}
+function sourceHTML(key,full=false){
+ const s=sources[key];
+ return full?'<li><strong>'+escapeHTML(s.title)+'</strong><p>'+escapeHTML(s.author)+'<br>'+escapeHTML(s.note)+'</p><a href="'+escapeHTML(s.url)+'" target="_blank" rel="noopener noreferrer">Consult source ↗</a></li>':'<li><a href="'+escapeHTML(s.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHTML(s.title)+' ↗</a><small>'+escapeHTML(s.author)+'</small><small>'+escapeHTML(s.note)+'</small></li>';
+}
+function openProfile(c){
+ const idx=clans.indexOf(c),prev=clans[idx-1],next=clans[idx+1];
+ const sections=c.sections||[['Historical association',c.detail],['Research context',c.kind==='chiefdom'?'This association comes from a bardic list discussed by historian Nandini Sinha Kapur (2007, p. 137). The list records local chiefly estates; it does not establish the dates, scale or sovereignty of a kingdom.':'The association is retained with its source and evidence category. No unsupported date, territory or ruler has been added.']];
+ const note=c.note||'The available evidence records a traditional association, not a fully reconstructed political history.';
+ $('archive-view').hidden=true;
+ $('profile-view').hidden=false;
+ $('profile-view').innerHTML='<header class="article-hero"><div class="wrap"><a class="back" href="#catalogue">← Back to lineage index</a><div class="eyebrow">Lineage profile / '+String(idx+1).padStart(2,'0')+' of '+clans.length+'</div><h1 tabindex="-1" id="profile-title">'+escapeHTML(c.name)+'</h1>'+(c.hi?'<div class="hindi" lang="hi">'+escapeHTML(c.hi)+'</div>':'')+'<div class="place">'+escapeHTML(c.place)+'</div><p class="lede">'+escapeHTML(c.summary)+'</p></div></header><div class="wrap article-main"><div class="article-text">'+sections.map(([heading,body])=>'<section><h2>'+escapeHTML(heading)+'</h2><p>'+escapeHTML(body)+'</p></section>').join('')+'<section><div class="note"><div class="eyebrow">Evidence note</div>'+escapeHTML(note)+'</div></section><section><h2>References</h2><ul class="article-sources">'+c.refs.map(k=>sourceHTML(k)).join('')+'</ul></section><div class="article-nav">'+(prev?'<a href="#clan-'+prev.id+'">← '+escapeHTML(prev.name)+'</a>':'<a href="#catalogue">← All lineages</a>')+(next?'<a href="#clan-'+next.id+'">'+escapeHTML(next.name)+' →</a>':'<a href="#catalogue">All lineages →</a>')+'</div></div><aside class="aside"><div class="factbox"><div class="eyebrow">Archive record</div><dl><dt>Lineage</dt><dd>'+escapeHTML(c.name)+'</dd><dt>Historical locality</dt><dd>'+escapeHTML(c.place)+'</dd><dt>Geographical context</dt><dd>'+escapeHTML(c.region)+'</dd>'+(c.chief?'<dt>Chief named in tradition</dt><dd>'+escapeHTML(c.chief)+'</dd>':'')+'<dt>Evidence category</dt><dd>'+badge(c)+'</dd><dt>Chronology</dt><dd>Not independently established in this catalogue</dd><dt>Sources</dt><dd>'+c.refs.length+' references</dd></dl></div></aside></div>';
+ document.title=c.name+' — Clans | The Meena Archive';
+ window.scrollTo({top:0,behavior:'instant'});$('profile-title').focus({preventScroll:true});
+}
+function route(){
+ const hash=window.location.hash.slice(1);
+ const c=hash.startsWith('clan-')?clans.find(x=>x.id===hash.slice(5)):null;
+ if(c){openProfile(c);return;}
+ const returning=!$('profile-view').hidden;
+ $('profile-view').hidden=true;$('archive-view').hidden=false;
+ document.title='Clans & Chiefdoms — The Meena Archive';
+ if(returning||['catalogue','sources','method','main'].includes(hash)){requestAnimationFrame(()=>{const target=$(hash)||$('catalogue');target.scrollIntoView({block:'start',behavior:'instant'});});}
+}
+$('source-list').innerHTML=Object.keys(sources).map(k=>sourceHTML(k,true)).join('');
+$('search').addEventListener('input',renderCatalogue);
+$('sort').addEventListener('change',renderCatalogue);
+$('filters').addEventListener('click',e=>{const b=e.target.closest('button[data-filter]');if(!b)return;active=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderCatalogue();});
+$('nav-toggle').addEventListener('click',()=>{const open=$('nav-links').classList.toggle('open');$('nav-toggle').setAttribute('aria-expanded',String(open));});
+window.addEventListener('hashchange',route);
+renderCatalogue();route();
+</script>
 </body>
-</html> 
+</html>
